@@ -41,9 +41,9 @@ logging.basicConfig(
 PROJECT_ROOT = Path(__file__).parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from reasoningbank.multi_agent_bidding.traffic_generator import generate_multiple_periods
-from reasoningbank.multi_agent_bidding.training_orchestrator import TrainingOrchestrator, TrainingConfig
-from reasoningbank.multi_agent_bidding.checkpoint import CheckpointManager
+from semab.multi_agent_bidding.traffic_generator import generate_multiple_periods
+from semab.multi_agent_bidding.training_orchestrator import TrainingOrchestrator, TrainingConfig
+from semab.multi_agent_bidding.checkpoint import CheckpointManager
 
 
 MOSHI_MODE_CONFIGS = {
@@ -199,7 +199,7 @@ async def _flush_or_shutdown_reasoning_banks(shared_reasoning_banks, shutdown: b
 
 def create_llm(use_real_llm=True, use_gpu=True):
     """创建LLM实例"""
-    from reasoningbank.integrations.llm_factory import create_llm_from_config
+    from semab.integrations.llm_factory import create_llm_from_config
 
     return create_llm_from_config(PROJECT_ROOT, use_real_llm=use_real_llm, use_gpu=use_gpu)
 
@@ -216,7 +216,7 @@ async def train_single_period(
     shared_gave_predictor,  # 🚀 共享的GAVE模型
     shared_embedding_model,  # 🚀 共享的Embedding模型
     shared_gpu_accelerator,  # 🚀 共享的GPU加速器
-    shared_reasoning_banks,  # 🚀 共享的ReasoningBank
+    shared_reasoning_banks,  # 🚀 共享的SEMAB
     shared_advertiser_groups,  # 🚀 共享的广告主分组配置
     shared_advertiser_to_group,  # 🚀 共享的广告主映射
     progress_tracker,  # 🚀 进度追踪器
@@ -262,7 +262,7 @@ async def train_single_period(
                 shared_gave_predictor=shared_gave_predictor,  # 🚀 传入共享组件
                 shared_embedding_model=shared_embedding_model,  # 🚀 传入共享组件
                 shared_gpu_accelerator=shared_gpu_accelerator,  # 🚀 传入共享组件
-                shared_reasoning_banks=None,  # 🎯 训练模式不共享ReasoningBank
+                shared_reasoning_banks=None,  # 🎯 训练模式不共享SEMAB
                 shared_advertiser_groups=shared_advertiser_groups,  # 🚀 传入共享配置
                 shared_advertiser_to_group=shared_advertiser_to_group,  # 🚀 传入共享映射
                 training_mode=training_mode,  # 🎯 训练模式：只写不读
@@ -368,9 +368,9 @@ async def run_concurrent_training(
     # 🚀 关键优化：预先加载所有共享组件（只初始化一次）
     if training_mode:
         print("🔧 Pre-loading shared components (LLM, GAVE, Embedding, GPU)...", flush=True)
-        print("   🎯 训练模式：不预加载ReasoningBank（每个period独立创建）\n", flush=True)
+        print("   🎯 训练模式：不预加载SEMAB（每个period独立创建）\n", flush=True)
     else:
-        print("🔧 Pre-loading ALL shared components (LLM, GAVE, Embedding, GPU, ReasoningBank)...", flush=True)
+        print("🔧 Pre-loading ALL shared components (LLM, GAVE, Embedding, GPU, SEMAB)...", flush=True)
     
     print("   This will take ~1-2 minutes, but enables TRUE parallel execution!\n", flush=True)
     
@@ -382,7 +382,7 @@ async def run_concurrent_training(
     shared_components_start = time.time()
     
     # 2. 加载GAVE模型
-    from reasoningbank.multi_agent_bidding.gave_integration import GAVEPredictor
+    from semab.multi_agent_bidding.gave_integration import GAVEPredictor
     if gave_device == "auto":
         resolved_gave_device = f"cuda:{gpu_ids[0]}" if use_gpu and gpu_ids else "cpu"
     else:
@@ -424,19 +424,19 @@ async def run_concurrent_training(
     shared_gpu_accelerator = None
     if use_gpu:
         try:
-            from reasoningbank.multi_agent_bidding.gpu_accelerator import GPUAccelerator
+            from semab.multi_agent_bidding.gpu_accelerator import GPUAccelerator
             shared_gpu_accelerator = GPUAccelerator(gpu_ids=gpu_ids)
             print("✓ GPU加速器初始化完成", flush=True)
         except Exception as e:
             print(f"⚠️ GPU加速器初始化失败: {e}", flush=True)
     
-    # 4. 初始化ReasoningBank（3个，所有periods共享）
-    # 🎯 训练模式：跳过ReasoningBank预加载（每个period独立创建）
+    # 4. 初始化SEMAB（3个，所有periods共享）
+    # 🎯 训练模式：跳过SEMAB预加载（每个period独立创建）
     shared_reasoning_banks = None
     if shared_embedding_model and not training_mode and config.memory_mode != "none":
         try:
-            from reasoningbank.memory import ChromaMemoryBackend
-            from reasoningbank import ReasoningBank
+            from semab.memory import ChromaMemoryBackend
+            from semab import SEMAB
             
             chroma_persist_dir = str(Path(checkpoint_dir) / "chroma_db")
             
@@ -446,7 +446,7 @@ async def run_concurrent_training(
                 persist_directory=chroma_persist_dir,
                 agent_type="balance"
             )
-            reasoning_bank_balance = ReasoningBank(
+            reasoning_bank_balance = SEMAB(
                 memory_backend=memory_backend_balance,
                 embedding_model=shared_embedding_model,
                 llm=llm,
@@ -465,7 +465,7 @@ async def run_concurrent_training(
                 persist_directory=chroma_persist_dir,
                 agent_type="bar"
             )
-            reasoning_bank_bar = ReasoningBank(
+            reasoning_bank_bar = SEMAB(
                 memory_backend=memory_backend_bar,
                 embedding_model=shared_embedding_model,
                 llm=llm,
@@ -484,7 +484,7 @@ async def run_concurrent_training(
                 persist_directory=chroma_persist_dir,
                 agent_type="bidding"
             )
-            reasoning_bank_bidding = ReasoningBank(
+            reasoning_bank_bidding = SEMAB(
                 memory_backend=memory_backend_bidding,
                 embedding_model=shared_embedding_model,
                 llm=llm,
@@ -503,10 +503,10 @@ async def run_concurrent_training(
                 'bidding': reasoning_bank_bidding
             }
             
-            print("✓ ReasoningBank初始化完成 (3个知识库)", flush=True)
+            print("✓ SEMAB初始化完成 (3个知识库)", flush=True)
             print(f"  ChromaDB路径: {chroma_persist_dir}", flush=True)
         except Exception as e:
-            print(f"⚠️ ReasoningBank初始化失败: {e}", flush=True)
+            print(f"⚠️ SEMAB初始化失败: {e}", flush=True)
     
     # 5. 预加载广告主分组配置（避免每个orchestrator重复读取JSON）
     shared_advertiser_groups = None

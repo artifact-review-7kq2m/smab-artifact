@@ -1,11 +1,11 @@
 from langchain_core.memory import BaseMemory
 from typing import Dict, Any, List
-from reasoningbank.bank import ReasoningBank
+from semab.bank import SEMAB
 
-class ReasoningBankMemory(BaseMemory):
-    """A LangChain memory class that uses the ReasoningBank."""
+class SEMABMemory(BaseMemory):
+    """A LangChain memory class that uses the SEMAB."""
 
-    reasoning_bank: ReasoningBank
+    reasoning_bank: SEMAB
     memory_key: str = "history"  # The key for the memory variables.
 
     @property
@@ -31,7 +31,7 @@ class ReasoningBankMemory(BaseMemory):
         return {self.memory_key: formatted_memories}
 
     def save_context(self, inputs: Dict[str, Any], outputs: Dict[str, str]) -> None:
-        """Save the context of a chain run to the ReasoningBank."""
+        """Save the context of a chain run to the SEMAB."""
         query = next(iter(inputs.values()))
         trajectory = next(iter(outputs.values()))
 
@@ -39,7 +39,7 @@ class ReasoningBankMemory(BaseMemory):
 
     def clear(self) -> None:
         """Clear the memory."""
-        # This is not directly supported by the current ReasoningBank design,
+        # This is not directly supported by the current SEMAB design,
         # as the bank is meant to be persistent.
         # A possible implementation would be to clear the memory backend.
         pass

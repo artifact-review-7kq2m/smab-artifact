@@ -3,7 +3,7 @@
 支持 GPU 加速的云端推理
 """
 
-from reasoningbank.llm import SparkLLM as BaseSparkLLM, LLMConfig, LLMType
+from semab.llm import SparkLLM as BaseSparkLLM, LLMConfig, LLMType
 
 
 class SparkLLMClient:
@@ -77,7 +77,7 @@ class SparkLLMClient:
     
     def ask(self, prompt: str, system_msgs: list = None, max_tokens: int = None) -> str:
         """
-        同步请求 LLM（兼容 ReasoningBank distill 接口）
+        同步请求 LLM（兼容 SEMAB distill 接口）
         
         Args:
             prompt: 用户提示

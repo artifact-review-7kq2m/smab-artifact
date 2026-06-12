@@ -1,4 +1,4 @@
-"""Anthropic Claude client wrapper for ReasoningBank agents."""
+"""Anthropic Claude client wrapper for SEMAB agents."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 
 class AnthropicLLMClient:
-    """Adapter from ReasoningBank's LLM interface to Anthropic Messages API."""
+    """Adapter from SEMAB's LLM interface to Anthropic Messages API."""
 
     def __init__(
         self,

@@ -138,7 +138,7 @@ nohup.out
 
 # Model cache and memory files
 memory_monitor.json
-reasoningbank/memory_monitor.json
+semab/memory_monitor.json
 config/llm_config.yaml
 
 # mkdocs documentation

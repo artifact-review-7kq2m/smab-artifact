@@ -1,5 +1,5 @@
 """
-OpenAI-compatible chat client wrapper used by ReasoningBank agents.
+OpenAI-compatible chat client wrapper used by SEMAB agents.
 
 Many hosted LLM providers expose a /chat/completions API compatible with the
 OpenAI Python SDK. This wrapper keeps the local agent interface stable
@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 
 class OpenAICompatibleLLMClient:
-    """Thin adapter from ReasoningBank's LLM interface to OpenAI chat APIs."""
+    """Thin adapter from SEMAB's LLM interface to OpenAI chat APIs."""
 
     def __init__(
         self,

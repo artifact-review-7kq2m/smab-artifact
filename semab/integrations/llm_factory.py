@@ -1,8 +1,8 @@
 """
-Factory for creating the LLM instance used by ReasoningBank experiments.
+Factory for creating the LLM instance used by SEMAB experiments.
 
 The default remains config/llm_config.yaml, but experiments can set
-REASONINGBANK_LLM_CONFIG or LLM_CONFIG to point at a model-specific YAML file.
+SEMAB_LLM_CONFIG or LLM_CONFIG to point at a model-specific YAML file.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ import yaml
 
 
 def _mock_llm():
-    from reasoningbank.multi_agent_bidding.mock_llm import MockLLM
+    from semab.multi_agent_bidding.mock_llm import MockLLM
 
     llm = MockLLM()
     print("✓ Using MockLLM for testing", flush=True)
@@ -23,7 +23,11 @@ def _mock_llm():
 
 
 def _config_path(project_root: Path) -> Path:
-    config_value = os.environ.get("REASONINGBANK_LLM_CONFIG") or os.environ.get("LLM_CONFIG")
+    config_value = (
+        os.environ.get("SEMAB_LLM_CONFIG")
+        or os.environ.get("SEMAB_LLM_CONFIG")
+        or os.environ.get("LLM_CONFIG")
+    )
     if config_value:
         path = Path(config_value).expanduser()
         return path if path.is_absolute() else project_root / path
@@ -61,7 +65,7 @@ def _resolve_api_key(llm_config: Dict[str, Any]) -> Optional[str]:
 
 
 def _create_spark_llm(llm_config: Dict[str, Any], use_gpu: bool):
-    from reasoningbank.integrations.spark_llm import SparkLLMClient
+    from semab.integrations.spark_llm import SparkLLMClient
 
     llm = SparkLLMClient(
         app_id=llm_config["app_id"],
@@ -78,7 +82,7 @@ def _create_spark_llm(llm_config: Dict[str, Any], use_gpu: bool):
 
 
 def _create_openai_compatible_llm(llm_config: Dict[str, Any]):
-    from reasoningbank.integrations.openai_compatible_llm import OpenAICompatibleLLMClient
+    from semab.integrations.openai_compatible_llm import OpenAICompatibleLLMClient
 
     api_key = _resolve_api_key(llm_config)
     if not api_key:
@@ -116,7 +120,7 @@ def _create_openai_compatible_llm(llm_config: Dict[str, Any]):
 
 
 def _create_anthropic_llm(llm_config: Dict[str, Any]):
-    from reasoningbank.integrations.anthropic_llm import AnthropicLLMClient
+    from semab.integrations.anthropic_llm import AnthropicLLMClient
 
     api_key = _resolve_api_key(llm_config)
     if not api_key:
@@ -148,7 +152,7 @@ def _create_anthropic_llm(llm_config: Dict[str, Any]):
 
 
 def create_llm_from_config(project_root: Path, use_real_llm: bool = True, use_gpu: bool = True):
-    """Create an LLM object compatible with ReasoningBank agents."""
+    """Create an LLM object compatible with SEMAB agents."""
     if not use_real_llm:
         return _mock_llm()
 
@@ -189,7 +193,7 @@ def create_llm_from_config(project_root: Path, use_real_llm: bool = True, use_gp
             fallback_to_mock = bool(llm_config.get("fallback_to_mock", True))  # type: ignore[name-defined]
         except Exception:
             pass
-        if _env_bool("REASONINGBANK_LLM_STRICT") or not fallback_to_mock:
+        if _env_bool("SEMAB_LLM_STRICT") or _env_bool("SEMAB_LLM_STRICT") or not fallback_to_mock:
             raise
 
         print(f"❌ Failed to initialize real LLM: {exc}", flush=True)

@@ -7,7 +7,7 @@ cd "$ROOT"
 MODE="${1:-code}"
 OUT_ROOT="${OUT_ROOT:-$ROOT/dist}"
 TS="${TS:-$(date +%Y%m%d_%H%M%S)}"
-PKG="$OUT_ROOT/reasoningbank_smab_artifact_${MODE}_${TS}"
+PKG="$OUT_ROOT/semab_artifact_${MODE}_${TS}"
 ARCHIVE="$PKG.tar.gz"
 
 case "$MODE" in
@@ -39,12 +39,13 @@ rsync -a --prune-empty-dirs \
   --exclude '*.pth' \
   --exclude 'config/llm_config.yaml' \
   --exclude 'memory_monitor.json' \
-  --exclude 'reasoningbank/memory_monitor.json' \
+  --exclude 'semab/memory_monitor.json' \
   --exclude 'scripts/' \
   --exclude 'examples/' \
   --exclude 'test_results/' \
   --exclude 'checkpoints_parser_regression/' \
-  --exclude 'reasoningbank.egg-info/' \
+  --exclude 'semab.egg-info/' \
+  --exclude 'semab.egg-info/' \
   --exclude 'data/' \
   --exclude 'runs/' \
   --exclude 'logs/' \
@@ -86,8 +87,54 @@ mkdir -p "$PKG/scripts"
 cp "$ROOT/scripts/run_reproduce_smab.sh" "$PKG/scripts/run_reproduce_smab.sh"
 cp "$ROOT/scripts/create_supplemental_artifact.sh" "$PKG/scripts/create_supplemental_artifact.sh"
 chmod +x "$PKG/scripts/run_reproduce_smab.sh" "$PKG/scripts/create_supplemental_artifact.sh"
-rm -f "$PKG/reasoningbank/multi_agent_bidding/README.md"
-rm -f "$PKG/reasoningbank/multi_agent_bidding/REQUIREMENTS.md"
+
+if [ -d "$PKG/semab" ]; then
+  mv "$PKG/semab" "$PKG/semab"
+fi
+
+# The local working tree keeps the historical package name so old experiments
+# can still be inspected. The public artifact is normalized to SEMAB.
+find "$PKG" -type f \( \
+    -name '*.py' -o \
+    -name '*.md' -o \
+    -name '*.txt' -o \
+    -name '*.toml' -o \
+    -name '*.yaml' -o \
+    -name '*.yml' -o \
+    -name '*.sh' -o \
+    -name '.env.example' -o \
+    -name '.gitignore' \
+  \) -print0 | while IFS= read -r -d '' file; do
+  perl -0pi -e 's/SEMAB/SEMAB/g; s/SEMAB/SEMAB/g; s/semab/semab/g' "$file"
+done
+
+# Keep the public artifact focused on the implementation paths used by the
+# reproduction commands. Historical experiments, broken local demos, duplicate
+# converters, and one-off diagnostics stay out of the anonymous supplement.
+rm -f "$PKG/README.md.bak"
+rm -f "$PKG/analyze_convergence.py"
+rm -f "$PKG/convert_trajectory_to_parquet.py"
+rm -f "$PKG/main_test_gave_first.py"
+rm -f "$PKG/main_test_incremental.py"
+rm -f "$PKG/main_train_multiprocess.py"
+rm -f "$PKG/merge_and_test_incremental.py"
+rm -f "$PKG/merge_checkpoint_cumulative.py"
+rm -f "$PKG/merge_chromadb_cumulative.py"
+rm -f "$PKG/visualize_convergence.py"
+rm -f "$PKG/semab/agent.py"
+rm -f "$PKG/semab/distill_final.py"
+rm -f "$PKG/semab/distill gongcun.py"
+rm -f "$PKG/semab/matts.py"
+rm -f "$PKG/semab/multi_agent_bidding/README.md"
+rm -f "$PKG/semab/multi_agent_bidding/REQUIREMENTS.md"
+rm -f "$PKG/semab/multi_agent_bidding/auction_engine.py"
+rm -f "$PKG/semab/multi_agent_bidding/gave_batch_predictor.py"
+rm -f "$PKG/semab/multi_agent_bidding/mock_traffic_generator.py"
+rm -f "$PKG/semab/multi_agent_bidding/repair_utils_xiugai.py"
+rm -f "$PKG/semab/multi_agent_bidding/test_system.py"
+rm -f "$PKG/semab/multi_agent_bidding/traffic_data_generator.py"
+rm -f "$PKG/semab/multi_agent_bidding/training_monitor.py"
+rm -f "$PKG/semab/multi_agent_bidding/trajectory_data_converter.py"
 
 copy_if_exists() {
   local src="$1"
@@ -154,6 +201,22 @@ if [ -d "$PKG/data" ] || [ -d "$PKG/results" ]; then
 fi
 
 if command -v rg >/dev/null 2>&1; then
+  legacy_terms=(
+    "Reasoning""Bank"
+    "reasoning""bank"
+    "REASONING""BANK"
+    "Ju""les"
+    "jules""@example.com"
+    "/home/""yuanhx"
+    "yuanhx""24"
+  )
+  for term in "${legacy_terms[@]}"; do
+    if rg -n --hidden --fixed-strings -- "$term" "$PKG"; then
+      echo "Legacy project or local identity trace detected in artifact export; inspect the matches above." >&2
+      exit 3
+    fi
+  done
+
   if rg -n --hidden \
     -e 'sk-[A-Za-z0-9_-]{20,}' \
     -e 'AKIA[0-9A-Z]{16}' \
@@ -168,6 +231,13 @@ if command -v rg >/dev/null 2>&1; then
     echo "Potential secret detected in artifact export; inspect the matches above." >&2
     exit 3
   fi
+fi
+
+legacy_path_term="reasoning""bank"
+if find "$PKG" -printf '%P\n' | grep -qi -- "$legacy_path_term"; then
+  find "$PKG" -printf '%P\n' | grep -i -- "$legacy_path_term"
+  echo "Legacy project name detected in artifact path." >&2
+  exit 3
 fi
 
 (

@@ -1,22 +1,22 @@
 import unittest
 from unittest.mock import MagicMock
-from reasoningbank.bank import ReasoningBank
-from reasoningbank.memory import ChromaMemoryBackend
+from semab.bank import SEMAB
+from semab.memory import ChromaMemoryBackend
 from sentence_transformers import SentenceTransformer
-from reasoningbank.integrations.langchain.memory import ReasoningBankMemory
+from semab.integrations.langchain.memory import SEMABMemory
 from langchain.chains import LLMChain
 from langchain.prompts import PromptTemplate
 from langchain_core.language_models.base import BaseLanguageModel
 from langchain_core.outputs import LLMResult, Generation
 
-class TestReasoningBankIntegration(unittest.TestCase):
+class TestSEMABIntegration(unittest.TestCase):
 
     def setUp(self):
         self.embedding_model = SentenceTransformer('all-MiniLM-L6-v2')
         self.memory_backend = ChromaMemoryBackend(collection_name="integration_test_collection")
         self.mock_llm = MagicMock()
 
-        self.bank = ReasoningBank(
+        self.bank = SEMAB(
             memory_backend=self.memory_backend,
             embedding_model=self.embedding_model,
             llm=self.mock_llm
@@ -49,13 +49,13 @@ class TestLangChainIntegration(unittest.TestCase):
         self.memory_backend = ChromaMemoryBackend(collection_name="langchain_test_collection")
         self.mock_llm = MagicMock(spec=BaseLanguageModel)
 
-        self.bank = ReasoningBank(
+        self.bank = SEMAB(
             memory_backend=self.memory_backend,
             embedding_model=self.embedding_model,
             llm=self.mock_llm
         )
 
-        self.memory = ReasoningBankMemory(reasoning_bank=self.bank)
+        self.memory = SEMABMemory(reasoning_bank=self.bank)
 
     def tearDown(self):
         self.memory_backend.client.delete_collection(name="langchain_test_collection")
@@ -93,8 +93,8 @@ class TestLangChainIntegration(unittest.TestCase):
         # The final answer should be what we mocked
         self.assertEqual(result['text'], "Final answer based on memory")
 
-from reasoningbank.matts import parallel_scaling, sequential_scaling
-from reasoningbank.agent import create_agent_executor
+from semab.matts import parallel_scaling, sequential_scaling
+from semab.agent import create_agent_executor
 
 class TestMaTTSIntegration(unittest.TestCase):
 
@@ -103,7 +103,7 @@ class TestMaTTSIntegration(unittest.TestCase):
         self.memory_backend = ChromaMemoryBackend(collection_name="matts_test_collection")
         self.mock_llm = MagicMock(spec=BaseLanguageModel)
 
-        self.bank = ReasoningBank(
+        self.bank = SEMAB(
             memory_backend=self.memory_backend,
             embedding_model=self.embedding_model,
             llm=self.mock_llm

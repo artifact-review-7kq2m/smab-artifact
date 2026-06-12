@@ -3,7 +3,7 @@ GAVE模型集成
 用于预测基准出价参数 λ_base
 
 GAVE (Generative Auto-Bidding with Value-Guided Explorations) 是一个基于决策变换器的出价模型。
-本模块负责加载 GAVE 模型并调用其出价策略，为 ReasoningBank 提供基准出价参数。
+本模块负责加载 GAVE 模型并调用其出价策略，为 SEMAB 提供基准出价参数。
 """
 
 import sys
@@ -59,7 +59,7 @@ class GAVEPredictor:
         self.model_time = model_time
         self.model_name = model_name
         self.gave_code_path = gave_code_path
-        self.device = device or os.environ.get("REASONINGBANK_GAVE_DEVICE", "cpu")
+        self.device = device or os.environ.get("SEMAB_GAVE_DEVICE", "cpu")
         self._agent_cache = {}
         self._cache_lock = Lock()
         

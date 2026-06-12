@@ -20,9 +20,9 @@ LLM = Any
 # 配置日志
 logger = logging.getLogger(__name__)
 
-class ReasoningBank:
+class SEMAB:
     """
-    The core class for the ReasoningBank library.
+    The core class for the SEMAB library.
     Orchestrates memory storage, distillation, and retrieval.
     
     优化特性：
@@ -49,7 +49,7 @@ class ReasoningBank:
         memory_relevance_threshold: Optional[float] = None,
     ):
         """
-        初始化ReasoningBank
+        初始化SEMAB
         
         Args:
             memory_backend: 记忆存储后端
@@ -95,11 +95,11 @@ class ReasoningBank:
                 batch_size=100,  # 每100条批量写入一次
                 flush_interval=5.0  # 或者每5秒刷新一次
             )
-            logger.info(f"ReasoningBank initialized with AsyncChromaWriter for agent_type '{self.agent_type}'")
+            logger.info(f"SEMAB initialized with AsyncChromaWriter for agent_type '{self.agent_type}'")
         
         mode_str = "训练模式(只写不读)" if training_mode else "正常模式(读写)"
         logger.info(
-            "ReasoningBank initialized for agent_type '%s' - %s - embedding model: %s - "
+            "SEMAB initialized for agent_type '%s' - %s - embedding model: %s - "
             "retrieval_enabled=%s - memory_mode=%s - memory_design=%s - "
             "auto_adapt_k=%s - memory_relevance_threshold=%s",
             self.agent_type,
@@ -988,7 +988,7 @@ class ReasoningBank:
         except Exception as e:
             logger.error(f"Error retrieving memories: {e}", exc_info=True)
             raise RuntimeError(
-                f"ReasoningBank retrieve failed for agent_type '{self.agent_type}': {e}"
+                f"SEMAB retrieve failed for agent_type '{self.agent_type}': {e}"
             ) from e
     
     def _adapt_k_value(self, query: str, default_k: int) -> int:
@@ -1020,7 +1020,7 @@ class ReasoningBank:
     
     def get_statistics(self) -> Dict:
         """
-        获取ReasoningBank统计信息
+        获取SEMAB统计信息
         
         Returns:
             Dict: 统计信息

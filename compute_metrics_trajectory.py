@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-计算 ReasoningBank 指标 - Trajectory 极速版（与 MAAB 格式对标）
+计算 SEMAB 指标 - Trajectory 极速版（与 MAAB 格式对标）
 
 关键改进：
 - 使用 trajectory.parquet 而不是 complete.parquet
@@ -175,7 +175,7 @@ def _parse_periods(periods_arg: str, start_period: int, periods_count: int):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="计算 ReasoningBank trajectory 聚合指标")
+    parser = argparse.ArgumentParser(description="计算 SEMAB trajectory 聚合指标")
     parser.add_argument("--data-dir", type=str, default=str(PROJECT_ROOT / "data" / "trajectory"))
     parser.add_argument("--start-period", type=int, default=50)
     parser.add_argument("--periods-count", type=int, default=10)
@@ -195,7 +195,7 @@ def main():
     period_label = f"{min(periods)}-{max(periods)}" if periods else "none"
 
     print("=" * 100)
-    print("⚡ ReasoningBank 聚合指标计算（Trajectory 高速版）")
+    print("⚡ SEMAB 聚合指标计算（Trajectory 高速版）")
     print("=" * 100)
     print(f"\n计算 periods: {periods}")
     print(f"数据目录: {data_dir}\n")
@@ -379,7 +379,7 @@ def main():
     # 生成文本报告
     report_lines = []
     report_lines.append("=" * 100)
-    report_lines.append(f"ReasoningBank 聚合指标报告 (Period {period_label}) - Trajectory 高速版")
+    report_lines.append(f"SEMAB 聚合指标报告 (Period {period_label}) - Trajectory 高速版")
     report_lines.append("=" * 100)
     report_lines.append("")
     report_lines.append(f"生成时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")

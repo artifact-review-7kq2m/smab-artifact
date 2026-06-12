@@ -1,7 +1,7 @@
 import unittest
 import os
 import json
-from reasoningbank.memory import ChromaMemoryBackend, JSONMemoryBackend
+from semab.memory import ChromaMemoryBackend, JSONMemoryBackend
 
 class TestJSONMemoryBackend(unittest.TestCase):
 

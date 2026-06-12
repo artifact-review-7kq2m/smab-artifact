@@ -31,8 +31,8 @@ logging.basicConfig(
 PROJECT_ROOT = Path(__file__).parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from reasoningbank.multi_agent_bidding.traffic_generator import generate_multiple_periods
-from reasoningbank.multi_agent_bidding.training_orchestrator import TrainingOrchestrator, TrainingConfig
+from semab.multi_agent_bidding.traffic_generator import generate_multiple_periods
+from semab.multi_agent_bidding.training_orchestrator import TrainingOrchestrator, TrainingConfig
 
 
 def generate_traffic_data(n_periods=2, output_dir=None, output_format="parquet"):
@@ -65,7 +65,7 @@ def create_llm(use_real_llm=True, use_gpu=True):
         use_real_llm: 是否使用真实LLM（否则使用MockLLM）
         use_gpu: GPU 参数（注意：对云端 Spark API 无实际影响，仅为本地 LLM 预留）
     """
-    from reasoningbank.integrations.llm_factory import create_llm_from_config
+    from semab.integrations.llm_factory import create_llm_from_config
 
     return create_llm_from_config(PROJECT_ROOT, use_real_llm=use_real_llm, use_gpu=use_gpu)
 

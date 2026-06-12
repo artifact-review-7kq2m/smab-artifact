@@ -4,7 +4,7 @@
 2. BarAgent - Bar智能体：输出竞争基准bar的调整因子  
 3. BiddingAgent - 出价智能体：输出出价参数的调整因子
 
-所有智能体都使用大模型进行推理，并通过ReasoningBank的自进化机制学习
+所有智能体都使用大模型进行推理，并通过SEMAB的自进化机制学习
 """
 
 import json
@@ -17,17 +17,17 @@ from abc import ABC, abstractmethod
 
 if TYPE_CHECKING:
     try:
-        from ..bank import ReasoningBank
+        from ..bank import SEMAB
         from ..memory import MemoryBackend
     except ImportError:
-        ReasoningBank = None
+        SEMAB = None
         MemoryBackend = None
 else:
     try:
-        from ..bank import ReasoningBank
+        from ..bank import SEMAB
         from ..memory import MemoryBackend
     except ImportError:
-        ReasoningBank = None
+        SEMAB = None
         MemoryBackend = None
 
 from .data_pool import SharedDataPool
@@ -53,7 +53,7 @@ class BaseAgent(ABC):
         Args:
             agent_id: 智能体ID
             llm: 大语言模型实例
-            reasoning_bank: ReasoningBank实例，用于记忆和自进化
+            reasoning_bank: SEMAB实例，用于记忆和自进化
             adjustment_range: 调整因子的范围
         """
         self.agent_id = agent_id
@@ -1585,7 +1585,7 @@ class BaseAgent(ABC):
         agents_info: Optional[Dict[str, Any]] = None,
     ):
         """
-        将经验添加到ReasoningBank（异步版本）
+        将经验添加到SEMAB（异步版本）
         
         Args:
             query: 查询/任务描述
@@ -1595,7 +1595,7 @@ class BaseAgent(ABC):
         if self.reasoning_bank is None:
             return
         
-        # 使用ReasoningBank的方法添加经验（异步调用，支持真正的并发蒸馏）
+        # 使用SEMAB的方法添加经验（异步调用，支持真正的并发蒸馏）
         await self.reasoning_bank.add_experience(
             query=query,
             is_success=is_success,

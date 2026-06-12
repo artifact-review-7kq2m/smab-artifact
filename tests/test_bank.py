@@ -1,10 +1,10 @@
 import unittest
 from unittest.mock import MagicMock
-from reasoningbank.bank import ReasoningBank
-from reasoningbank.memory import JSONMemoryBackend
+from semab.bank import SEMAB
+from semab.memory import JSONMemoryBackend
 import os
 
-class TestReasoningBank(unittest.TestCase):
+class TestSEMAB(unittest.TestCase):
 
     def setUp(self):
         # Mock dependencies
@@ -23,7 +23,7 @@ class TestReasoningBank(unittest.TestCase):
 
         self.mock_llm = MagicMock()
 
-        self.bank = ReasoningBank(
+        self.bank = SEMAB(
             memory_backend=self.mock_memory_backend,
             embedding_model=self.mock_embedding_model,
             llm=self.mock_llm

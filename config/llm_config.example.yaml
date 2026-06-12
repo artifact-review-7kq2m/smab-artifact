@@ -1,6 +1,6 @@
 # Public example LLM configuration for artifact reproduction.
 # Copy to config/llm_config.yaml or run with:
-#   REASONINGBANK_LLM_CONFIG=config/llm_config.example.yaml
+#   SEMAB_LLM_CONFIG=config/llm_config.example.yaml
 #
 # The API key is read from the environment variable below. Never write a real
 # key into this YAML file.

@@ -1,4 +1,4 @@
-# ReasoningBank SMAB Artifact
+# SEMAB Artifact
 
 This artifact contains the implementation and reproduction entry points for the
 SMAB experiments. It is designed for anonymous review: local absolute paths,
@@ -7,7 +7,7 @@ public code package.
 
 ## What Is Included
 
-- Multi-agent bidding code under `reasoningbank/`.
+- Multi-agent bidding code under `semab/`.
 - Training, testing, memory-bank merge, and metric scripts:
   - `main_train_concurrent.py`
   - `main_train_sequential.py`

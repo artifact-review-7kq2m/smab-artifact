@@ -57,7 +57,7 @@ try:
         GPUAccelerator = None
         print(f"⚠️  GPU加速不可用: {e}")
 except ImportError:
-    from reasoningbank.multi_agent_bidding.agents import BalanceAgent, BarAgent, BiddingAgent
+    from semab.multi_agent_bidding.agents import BalanceAgent, BarAgent, BiddingAgent
     from trajectory_converter import TrajectoryConverter
     from gave_integration import GAVEPredictor  # 使用真正的GAVE模型
     from checkpoint import CheckpointManager
@@ -80,8 +80,8 @@ except ImportError:
 # 添加记忆系统支持
 try:
     from sentence_transformers import SentenceTransformer
-    from reasoningbank import ReasoningBank
-    from reasoningbank.memory import JSONMemoryBackend
+    from semab import SEMAB
+    from semab.memory import JSONMemoryBackend
     MEMORY_AVAILABLE = True
 except ImportError:
     MEMORY_AVAILABLE = False
@@ -273,7 +273,7 @@ class TrainingOrchestrator:
         # 🚀 优化：支持共享预加载的Embedding模型
         if self.config.memory_mode == "none":
             self.embedding_model = None
-            print("✓ Memory mode is none; ReasoningBank embedding/retrieval disabled", flush=True)
+            print("✓ Memory mode is none; SEMAB embedding/retrieval disabled", flush=True)
         elif shared_embedding_model is not None:
             self.embedding_model = shared_embedding_model
             # print(f"✓ 使用共享的Embedding模型")
@@ -295,14 +295,14 @@ class TrainingOrchestrator:
                 print(f"✓ Embedding模型初始化成功")
             except Exception as e:
                 print(f"⚠️ Embedding模型初始化失败: {e}")
-                print("⚠️ ReasoningBank将被禁用")
+                print("⚠️ SEMAB将被禁用")
         
-        # 🚀 优化：支持共享预创建的ReasoningBank（所有periods共享同一个知识库）
+        # 🚀 优化：支持共享预创建的SEMAB（所有periods共享同一个知识库）
         if shared_reasoning_banks is not None:
             self.reasoning_bank_balance = shared_reasoning_banks['balance']
             self.reasoning_bank_bar = shared_reasoning_banks['bar']
             self.reasoning_bank_bidding = shared_reasoning_banks['bidding']
-            # print(f"✓ 使用共享的ReasoningBank")
+            # print(f"✓ 使用共享的SEMAB")
         else:
             # 为三类智能体分别创建独立的知识库
             # 修复: 三类智能体(Balance, Bar, Bidding)使用独立的知识库，避免知识混淆
@@ -312,7 +312,7 @@ class TrainingOrchestrator:
             
             if self.embedding_model and self.config.memory_mode != "none":
                 try:
-                    from reasoningbank.memory import ChromaMemoryBackend
+                    from semab.memory import ChromaMemoryBackend
                     
                     # 🎯 训练模式：每个period使用独立ChromaDB（避免SQLite锁竞争）
                     if self.training_mode and self.period_id is not None:
@@ -327,7 +327,7 @@ class TrainingOrchestrator:
                         persist_directory=chroma_persist_dir,
                         agent_type="balance"
                     )
-                    self.reasoning_bank_balance = ReasoningBank(
+                    self.reasoning_bank_balance = SEMAB(
                         memory_backend=memory_backend_balance,
                         embedding_model=self.embedding_model,
                         llm=self.llm,
@@ -347,7 +347,7 @@ class TrainingOrchestrator:
                         persist_directory=chroma_persist_dir,
                         agent_type="bar"
                     )
-                    self.reasoning_bank_bar = ReasoningBank(
+                    self.reasoning_bank_bar = SEMAB(
                         memory_backend=memory_backend_bar,
                         embedding_model=self.embedding_model,
                         llm=self.llm,
@@ -367,7 +367,7 @@ class TrainingOrchestrator:
                         persist_directory=chroma_persist_dir,
                         agent_type="bidding"
                     )
-                    self.reasoning_bank_bidding = ReasoningBank(
+                    self.reasoning_bank_bidding = SEMAB(
                         memory_backend=memory_backend_bidding,
                         embedding_model=self.embedding_model,
                         llm=self.llm,
@@ -381,10 +381,10 @@ class TrainingOrchestrator:
                         memory_relevance_threshold=self.config.memory_relevance_threshold,
                     )
                     
-                    print(f"✓ 三个独立的ReasoningBank初始化成功")
+                    print(f"✓ 三个独立的SEMAB初始化成功")
                     print(f"  ChromaDB持久化路径: {chroma_persist_dir}")
                 except Exception as e:
-                    print(f"⚠️ ReasoningBank初始化失败: {e}")
+                    print(f"⚠️ SEMAB初始化失败: {e}")
                     print("⚠️ 智能体将在没有记忆的情况下运行")
         
         # 初始化SharedDataPool
@@ -416,7 +416,7 @@ class TrainingOrchestrator:
         self.all_trajectories = []
 
     def _iter_reasoning_banks(self):
-        """Yield unique non-null ReasoningBank instances owned by this orchestrator."""
+        """Yield unique non-null SEMAB instances owned by this orchestrator."""
         seen = set()
         for bank in (
             self.reasoning_bank_balance,
@@ -432,7 +432,7 @@ class TrainingOrchestrator:
             yield bank
 
     def _memory_writes_enabled(self) -> bool:
-        """Whether the current memory mode should write new ReasoningBank experiences."""
+        """Whether the current memory mode should write new SEMAB experiences."""
         return self.config.memory_mode not in {"none", "frozen", "no-write"}
 
     async def _flush_reasoning_banks(self, label: str):

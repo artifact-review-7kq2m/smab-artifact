@@ -120,9 +120,9 @@ async def distill_agent_decision(
 
     if memory_design == "paper-concise":
         design_instruction = f"""
-# Memory Design: Paper-style concise ReasoningBank
+# Memory Design: Paper-style concise SEMAB
 
-Follow the ReasoningBank paper: distill at most 3 non-overlapping memory items from the completed trajectory.
+Follow the SEMAB paper: distill at most 3 non-overlapping memory items from the completed trajectory.
 Each item should be a transferable reasoning strategy, not a replay of raw logs.
 For this bidding domain, do not mention exact period IDs, random wording, or one-off values unless they define a reusable trigger.
 Prefer generalized numeric conditions such as phase, budget pacing gap, CPA safety bucket, lambda/base-bid relation, and whether the rule safely spends budget.
@@ -138,7 +138,7 @@ Prefer generalized numeric conditions such as phase, budget pacing gap, CPA safe
         max_items = 3
     elif memory_design == "contrastive-guardrail":
         design_instruction = f"""
-# Memory Design: Contrastive guardrail ReasoningBank
+# Memory Design: Contrastive guardrail SEMAB
 
 Distill each item as a conditional positive rule or negative guardrail.
 For SUCCESS, identify the trigger state, action, and observed improvement.
@@ -157,7 +157,7 @@ The memory must be directly usable to decide whether to raise/lower beta, gamma,
         max_items = 3
     else:
         design_instruction = f"""
-# Memory Design: State-action outcome ReasoningBank
+# Memory Design: State-action outcome SEMAB
 
 Each memory must preserve the decision state, chosen action, observed outcome, and reusable lesson.
 Keep numeric triggers whenever available, especially phase/timeleft, bgtleft-timeleft gap, value-based CPA, CPA constraint/safety ratio, lambda_base, and beta/gamma/alpha relation.

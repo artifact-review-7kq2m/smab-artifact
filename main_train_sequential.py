@@ -39,7 +39,7 @@ logging.basicConfig(
 PROJECT_ROOT = Path(__file__).parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from reasoningbank.multi_agent_bidding.training_orchestrator import TrainingOrchestrator, TrainingConfig
+from semab.multi_agent_bidding.training_orchestrator import TrainingOrchestrator, TrainingConfig
 
 
 def set_random_seed(seed: int):
@@ -86,7 +86,7 @@ async def _flush_or_shutdown_reasoning_banks(shared_reasoning_banks, shutdown: b
 
 def create_llm(use_real_llm=True, use_gpu=True):
     """创建LLM实例"""
-    from reasoningbank.integrations.llm_factory import create_llm_from_config
+    from semab.integrations.llm_factory import create_llm_from_config
 
     return create_llm_from_config(PROJECT_ROOT, use_real_llm=use_real_llm, use_gpu=use_gpu)
 
@@ -229,7 +229,7 @@ async def run_sequential_training(
 
     llm = create_llm(use_real_llm=use_real_llm, use_gpu=use_gpu)
 
-    from reasoningbank.multi_agent_bidding.gave_integration import GAVEPredictor
+    from semab.multi_agent_bidding.gave_integration import GAVEPredictor
     if gave_device == "auto":
         resolved_gave_device = f"cuda:{gpu_ids[0]}" if use_gpu and gpu_ids else "cpu"
     else:
@@ -264,18 +264,18 @@ async def run_sequential_training(
     shared_gpu_accelerator = None
     if use_gpu:
         try:
-            from reasoningbank.multi_agent_bidding.gpu_accelerator import GPUAccelerator
+            from semab.multi_agent_bidding.gpu_accelerator import GPUAccelerator
             shared_gpu_accelerator = GPUAccelerator(gpu_ids=gpu_ids)
             print("✓ GPU accelerator ready", flush=True)
         except Exception as e:
             print(f"⚠️ GPU accelerator failed: {e}", flush=True)
 
-    # 初始化共享ReasoningBank（读写模式）
+    # 初始化共享SEMAB（读写模式）
     shared_reasoning_banks = None
     if shared_embedding_model and config.memory_mode != "none":
         try:
-            from reasoningbank.memory import ChromaMemoryBackend
-            from reasoningbank import ReasoningBank
+            from semab.memory import ChromaMemoryBackend
+            from semab import SEMAB
 
             chroma_persist_dir = str(Path(checkpoint_dir) / "chroma_db")
 
@@ -284,7 +284,7 @@ async def run_sequential_training(
                 persist_directory=chroma_persist_dir,
                 agent_type="balance"
             )
-            reasoning_bank_balance = ReasoningBank(
+            reasoning_bank_balance = SEMAB(
                 memory_backend=memory_backend_balance,
                 embedding_model=shared_embedding_model,
                 llm=llm,
@@ -302,7 +302,7 @@ async def run_sequential_training(
                 persist_directory=chroma_persist_dir,
                 agent_type="bar"
             )
-            reasoning_bank_bar = ReasoningBank(
+            reasoning_bank_bar = SEMAB(
                 memory_backend=memory_backend_bar,
                 embedding_model=shared_embedding_model,
                 llm=llm,
@@ -320,7 +320,7 @@ async def run_sequential_training(
                 persist_directory=chroma_persist_dir,
                 agent_type="bidding"
             )
-            reasoning_bank_bidding = ReasoningBank(
+            reasoning_bank_bidding = SEMAB(
                 memory_backend=memory_backend_bidding,
                 embedding_model=shared_embedding_model,
                 llm=llm,
@@ -350,11 +350,11 @@ async def run_sequential_training(
                         f"Please repair collection before training."
                     )
 
-            print("✓ ReasoningBank initialized (3 shared knowledge bases)", flush=True)
+            print("✓ SEMAB initialized (3 shared knowledge bases)", flush=True)
             print(f"  ChromaDB: {chroma_persist_dir}", flush=True)
 
         except Exception as e:
-            print(f"⚠️ ReasoningBank failed: {e}", flush=True)
+            print(f"⚠️ SEMAB failed: {e}", flush=True)
 
     # 加载广告主分组
     shared_advertiser_groups = None
@@ -387,7 +387,7 @@ async def run_sequential_training(
     if resume_from_checkpoint and start_period > 0:
         checkpoint_period = start_period - 1
         print(f"\n🔄 Resume enabled, trying checkpoint_period_{checkpoint_period}.pkl", flush=True)
-        from reasoningbank.multi_agent_bidding.checkpoint import CheckpointManager
+        from semab.multi_agent_bidding.checkpoint import CheckpointManager
         checkpoint_manager = CheckpointManager(checkpoint_dir)
         resume_checkpoint_data = checkpoint_manager.load_checkpoint(checkpoint_period)
 

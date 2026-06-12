@@ -1,0 +1,11 @@
+llm:
+  api_type: "anthropic"
+  provider: "anthropic"
+  api_key_env: "ANTHROPIC_API_KEY"
+  model: "claude-opus-4-8"
+  max_token: 4096
+  temperature:
+  top_p:
+  timeout: 180
+  max_retries: 3
+  fallback_to_mock: false

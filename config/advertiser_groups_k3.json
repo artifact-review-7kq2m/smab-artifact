@@ -1,0 +1,126 @@
+{
+  "metadata": {
+    "description": "k=3 CPA-dominant advertiser grouping (optimal comprehensive score: 22/25)",
+    "method": "K-means clustering with CPA features only",
+    "k": 3,
+    "data_source": "GAVE/data/trajectory (300K rows, 48 advertisers)",
+    "optimization": "Comprehensive score balancing quality, balance, and stability"
+  },
+  "clustering_metrics": {
+    "silhouette_score": 0.7199,
+    "davies_bouldin_index": 0.497,
+    "calinski_harabasz_score": 156.89
+  },
+  "balance_metrics": {
+    "avg_cpa_separation": 1.86,
+    "hhi_balance": 0.3576,
+    "min_group_size": 10,
+    "max_group_size": 20,
+    "comprehensive_score": "22/25"
+  },
+  "groups": {
+    "group_0": {
+      "advertisers": [
+        1,
+        2,
+        7,
+        8,
+        13,
+        15,
+        16,
+        19,
+        20,
+        21,
+        26,
+        28,
+        30,
+        31,
+        34,
+        36,
+        42,
+        44
+      ],
+      "size": 18,
+      "cpa_profile": {
+        "mean": 6.89,
+        "std": 0.32,
+        "range": [
+          6.0,
+          7.0
+        ],
+        "cv": 0.0469
+      },
+      "budget_profile": {
+        "mean": 3375.0,
+        "std": 1908.0
+      }
+    },
+    "group_1": {
+      "advertisers": [
+        0,
+        4,
+        6,
+        9,
+        10,
+        11,
+        14,
+        17,
+        18,
+        22,
+        24,
+        25,
+        27,
+        29,
+        32,
+        35,
+        38,
+        43,
+        45,
+        46
+      ],
+      "size": 20,
+      "cpa_profile": {
+        "mean": 8.35,
+        "std": 0.49,
+        "range": [
+          8.0,
+          9.0
+        ],
+        "cv": 0.0586
+      },
+      "budget_profile": {
+        "mean": 4080.0,
+        "std": 2924.0
+      }
+    },
+    "group_2": {
+      "advertisers": [
+        3,
+        5,
+        12,
+        23,
+        33,
+        37,
+        39,
+        40,
+        41,
+        47
+      ],
+      "size": 10,
+      "cpa_profile": {
+        "mean": 10.6,
+        "std": 0.84,
+        "range": [
+          10.0,
+          12.0
+        ],
+        "cv": 0.0796
+      },
+      "budget_profile": {
+        "mean": 765.0,
+        "std": 287.0
+      }
+    }
+  },
+  "llm_insight": "k=3分组方案业务分析：\n\n1. **三级市场定位**\n   - 低CPA组（20个）: 成本敏感型，适合保守策略\n   - 中CPA组（10个）: 平衡型，主流市场\n   - 高CPA组（18个）: 高价值追求型，激进策略\n\n2. **k=3核心优势**\n   - 最小组规模10，远超k=4的4个广告主\n   - 训练样本充足，模型泛化能力更强\n   - 综合评分22/25，优于k=4的21/25\n\n3. **训练稳定性**\n   - 大样本量降低过拟合风险\n   - 组间差异清晰（平均间隔1.86）\n   - 适合多智能体协同训练\n\n4. **精细度权衡**\n   - 虽然比k=4少一个层次，但CPA一致性仍可控\n   - 可通过策略参数微调弥补分组粗粒度\n"
+}

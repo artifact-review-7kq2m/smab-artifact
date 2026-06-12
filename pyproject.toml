@@ -1,0 +1,21 @@
+[project]
+name = "semab"
+version = "0.0.1"
+authors = [
+    { name="Anonymous Authors" },
+]
+description = "Code artifact for SEMAB multi-agent bidding experiments."
+readme = "README.md"
+requires-python = ">=3.8"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "chromadb",
+    "sentence-transformers",
+    "langchain",
+    "numpy",
+    "scikit-learn",
+]

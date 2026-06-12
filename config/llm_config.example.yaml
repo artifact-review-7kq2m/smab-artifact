@@ -1,0 +1,22 @@
+# Public example LLM configuration for artifact reproduction.
+# Copy to config/llm_config.yaml or run with:
+#   SEMAB_LLM_CONFIG=config/llm_config.example.yaml
+#
+# The API key is read from the environment variable below. Never write a real
+# key into this YAML file.
+
+llm:
+  api_type: "dashscope"
+  provider: "aliyun-bailian"
+  base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+  api_key_env: "DASHSCOPE_API_KEY"
+  model: "qwen3.7-max-2026-06-08"
+  max_token: 1024
+  max_tokens_param: "max_completion_tokens"
+  temperature: 0.6
+  top_p: 0.95
+  timeout: 180
+  max_retries: 3
+  extra_body:
+    enable_thinking: false
+  fallback_to_mock: false

@@ -1,0 +1,15 @@
+llm:
+  api_type: "dashscope"
+  provider: "aliyun-bailian"
+  base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+  api_key_env: "DASHSCOPE_API_KEY"
+  model: "deepseek-v4-pro"
+  max_token: 4096
+  max_tokens_param: "max_tokens"
+  temperature: 0.6
+  top_p: 0.95
+  timeout: 180
+  max_retries: 3
+  extra_body:
+    reasoning_effort: "high"
+  fallback_to_mock: false
